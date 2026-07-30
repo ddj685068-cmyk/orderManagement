@@ -1,0 +1,41 @@
+{
+  "xsappname": "orderManagement",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Viewer",
+      "description": "Viewer Role"
+    },
+    {
+      "name": "$XSAPPNAME.Clerk",
+      "description": "Clerk Role"
+    },
+    {
+      "name": "$XSAPPNAME.Manager",
+      "description": "Manager Role"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Viewer",
+      "scope-references": [
+        "$XSAPPNAME.Viewer"
+      ]
+    },
+    {
+      "name": "Clerk",
+      "description": "Clerk",
+      "scope-references": [
+        "$XSAPPNAME.Clerk"
+      ]
+    },
+    {
+      "name": "Manager",
+      "description": "Manager",
+      "scope-references": [
+        "$XSAPPNAME.Manager"
+      ]
+    }
+  ]
+}

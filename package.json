@@ -1,0 +1,38 @@
+{
+	"name": "orderManagement",
+	"version": "1.0.0",
+	"dependencies": {
+		"@sap/cds": "^9",
+		"@sap/xssec": "^4.13.3",
+		"passport": "^0.7.0"
+	},
+	"devDependencies": {
+		"@cap-js/sqlite": "^2.4",
+		"@sap/dev-cap-tools": "^1.31.0"
+	},
+	"scripts": {
+		"start": "cds-serve"
+	},
+	"private": true,
+	"cds": {
+		"requires": {
+			"auth": {
+				"kind": "mocked",
+				"users": {
+					"viewer": {
+						"password": "viewer",
+						"roles": ["Viewer"]
+					},
+					"clerk": {
+						"password": "clerk",
+						"roles": ["Clerk"]
+					},
+					"manager": {
+						"password": "manager",
+						"roles": ["Manager"]
+					}
+				}
+			}
+		}
+	}
+}

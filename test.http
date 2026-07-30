@@ -1,0 +1,63 @@
+### Anonymous check (expect 401 — no auth header)
+GET http://localhost:43803/odata/v4/catalog/Products
+
+### GET Products as Viewer (expect 200)
+GET http://localhost:43803/odata/v4/catalog/Products
+Authorization: Basic dmlld2VyOnZpZXdlcg==
+
+### Create an OrderItem as Clerk (expect 201)
+POST http://localhost:43803/odata/v4/catalog/orderItem
+Authorization: Basic Y2xlcms6Y2xlcms=
+Content-Type: application/json
+
+{
+  "orderId_orderId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "productId_productId": "11111111-1111-1111-1111-111111111111",
+  "quantity": 2
+}
+
+### Validation — bad quantity as Clerk (expect 400)
+POST http://localhost:43803/odata/v4/catalog/orderItem
+Authorization: Basic Y2xlcms6Y2xlcms=
+Content-Type: application/json
+
+{
+  "orderId_orderId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "productId_productId": "11111111-1111-1111-1111-111111111111",
+  "quantity": 0
+}
+
+### Validation — quantity exceeds stock as Clerk (expect 400)
+POST http://localhost:43803/odata/v4/catalog/orderItem
+Authorization: Basic Y2xlcms6Y2xlcms=
+Content-Type: application/json
+
+{
+  "orderId_orderId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+  "productId_productId": "11111111-1111-1111-1111-111111111111",
+  "quantity": 9999
+}
+
+### Check the order's totalAmount as Viewer (expect 200)
+GET http://localhost:43803/odata/v4/catalog/orders(aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa)
+Authorization: Basic dmlld2VyOnZpZXdlcg==
+
+### Viewer tries to confirm (expect 403)
+POST http://localhost:43803/odata/v4/catalog/orders(aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa)/catalogService.confirm
+Authorization: Basic dmlld2VyOnZpZXdlcg==
+
+### Clerk tries to confirm (expect 403)
+POST http://localhost:43803/odata/v4/catalog/orders(aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa)/catalogService.confirm
+Authorization: Basic Y2xlcms6Y2xlcms=
+
+### Manager confirms the order (expect 200, status -> Confirmed)
+POST http://localhost:43803/odata/v4/catalog/orders(aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa)/catalogService.confirm
+Authorization: Basic bWFuYWdlcjptYW5hZ2Vy
+
+### Manager confirms again (expect 409 — already Confirmed)
+POST http://localhost:43803/odata/v4/catalog/orders(aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa)/catalogService.confirm
+Authorization: Basic bWFuYWdlcjptYW5hZ2Vy
+
+### Check stock decremented (expect 98 = 100 - 2) as Viewer
+GET http://localhost:43803/odata/v4/catalog/Products(11111111-1111-1111-1111-111111111111)
+Authorization: Basic dmlld2VyOnZpZXdlcg==
