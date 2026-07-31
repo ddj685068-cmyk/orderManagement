@@ -1,8 +1,8 @@
 /**************************************************
  * Common Handler to call Business Logic Functions
  **************************************************/
-const SELECT = require('@sap/cds/lib/ql/SELECT');
-const { validateOrderItem, calculateNetAmount, checkOrderConfirmable, confirmOrder } = require('./Utils/engine');
+ 
+const { validateOrderItem, calculateNetAmount, checkOrderConfirmable, confirmOrder, calculateTotalAmount } = require('./Utils/engine');
 const cds = require('@sap/cds');
 
 
@@ -13,14 +13,24 @@ module.exports = class catalogService extends cds.ApplicationService {
         //Before Handler To check all the validation part before creating an order Item
         this.before('CREATE', orderItem, async (req) => {
             await validateOrderItem(req, Products);
-            console.log('before Handler');
+            console.log('product',Products);
+            console.log('before Handler',req);
         });
 
         // After Read  Handler to calculate Net amount of order Provided
         this.after('READ', orderItem, async (result) => {
+            console.log('in After Handler',result);
             const items = Array.isArray(result) ? result : [result];
             for (let i = 0; i < items.length; i++) {
                 items[i].netAmount = await calculateNetAmount(items[i], Products);
+            }
+        });
+
+        //Read Handler for Total Amount
+        this.after('READ', orders, async (result) => {
+            const items = Array.isArray(result) ? result : [result];
+            for (let i = 0; i < items.length; i++) {
+                items[i].totalAmount = await calculateTotalAmount(items[i], orderItem, Products);
             }
         });
 
